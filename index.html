@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acesso ao Drive Compartilhado</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --color-ifsul: #0055a4;
+            --color-ufla: #00a859;
+            --color-ufabc: #e30613;
+            --color-primary: #4285f4;
+            --color-dark: #2c3e50;
+            --color-light: #f8f9fa;
+            --color-text: #333;
+            --color-text-light: #bdc3c7;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background-color: #fff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 0;
+        }
+        
+        .institutions-bar {
+            display: flex;
+            width: 100%;
+        }
+        
+        .institution {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 80px;
+        }
+        
+        .institution::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+        
+        .institution:hover::before {
+            transform: translateX(100%);
+        }
+        
+        .institution-ifsul {
+            background-color: var(--color-ifsul);
+        }
+        
+        .institution-ufla {
+            background-color: var(--color-ufla);
+        }
+        
+        .institution-ufabc {
+            background-color: var(--color-ufabc);
+        }
+        
+        .institution:hover {
+            filter: brightness(1.1);
+        }
+        
+        .title-container {
+            padding: 20px 0;
+            text-align: center;
+        }
+        
+        .title {
+            font-size: 1.8rem;
+            color: var(--color-dark);
+            font-weight: 600;
+        }
+        
+        .main-content {
+            padding: 60px 0;
+            text-align: center;
+        }
+        
+        .drive-container {
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin: 0 auto;
+            max-width: 1200px;
+        }
+        
+        .drive-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 10px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .drive-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .drive-icon {
+            font-size: 2rem;
+            color: var(--color-primary);
+        }
+        
+        h2 {
+            font-size: 1.8rem;
+            color: var(--color-dark);
+        }
+        
+        .drive-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.3s;
+        }
+        
+        .action-btn:hover {
+            background-color: #3367d6;
+        }
+        
+        .drive-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .drive-tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .drive-tab.active {
+            border-bottom-color: var(--color-primary);
+            color: var(--color-primary);
+        }
+        
+        .drive-tab:hover {
+            background-color: var(--color-light);
+        }
+        
+        .drive-frame-container {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid #eee;
+        }
+        
+        .drive-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .drive-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: opacity 0.3s;
+        }
+        
+        .drive-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .overlay-content {
+            text-align: center;
+            max-width: 500px;
+            padding: 30px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .overlay-icon {
+            font-size: 3rem;
+            color: var(--color-primary);
+            margin-bottom: 20px;
+        }
+        
+        .overlay-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--color-dark);
+        }
+        
+        .overlay-text {
+            margin-bottom: 20px;
+            color: var(--color-text);
+        }
+        
+        .overlay-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .overlay-btn {
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .overlay-btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+        }
+        
+        .overlay-btn-primary:hover {
+            background-color: #3367d6;
+        }
+        
+        .overlay-btn-secondary {
+            background-color: white;
+            color: var(--color-primary);
+            border: 1px solid var(--color-primary);
+        }
+        
+        .overlay-btn-secondary:hover {
+            background-color: var(--color-light);
+        }
+        
+        .drive-info {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: var(--color-light);
+            border-radius: 5px;
+            text-align: left;
+        }
+        
+        .drive-info p {
+            margin-bottom: 10px;
+            color: var(--color-text);
+        }
+        
+        .drive-info a {
+            color: var(--color-primary);
+            text-decoration: none;
+        }
+        
+        .drive-info a:hover {
+            text-decoration: underline;
+        }
+        
+        .file-actions {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 5;
+        }
+        
+        .file-action-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: white;
+            color: var(--color-primary);
+            border: none;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .file-action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        footer {
+            background-color: var(--color-dark);
+            color: #ecf0f1;
+            padding: 30px 0;
+            text-align: center;
+            margin-top: 60px;
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+            padding: 15px;
+            border-radius: 8px;
+            transition: transform 0.3s;
+        }
+        
+        .footer-section:hover {
+            transform: translateY(-5px);
+        }
+        
+        .footer-section-ifsul {
+            background-color: rgba(0, 85, 164, 0.1);
+            border-left: 4px solid var(--color-ifsul);
+        }
+        
+        .footer-section-ufla {
+            background-color: rgba(0, 168, 89, 0.1);
+            border-left: 4px solid var(--color-ufla);
+        }
+        
+        .footer-section-ufabc {
+            background-color: rgba(227, 6, 19, 0.1);
+            border-left: 4px solid var(--color-ufabc);
+        }
+        
+        .footer-section h3 {
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            color: #fff;
+        }
+        
+        .footer-section p, .footer-section a {
+            color: var(--color-text-light);
+            text-decoration: none;
+        }
+        
+        .footer-section a:hover {
+            color: #ecf0f1;
+        }
+        
+        @media (max-width: 768px) {
+            .institution {
+                font-size: 1rem;
+                padding: 15px 10px;
+                min-height: 60px;
+            }
+            
+            .title {
+                font-size: 1.5rem;
+            }
+            
+            h2 {
+                font-size: 1.5rem;
+            }
+            
+            .drive-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .drive-actions {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .drive-frame-container {
+                height: 500px;
+            }
+            
+            .file-actions {
+                bottom: 10px;
+                right: 10px;
+            }
+            
+            .file-action-btn {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .overlay-content {
+                padding: 20px;
+                max-width: 90%;
+            }
+            
+            .overlay-title {
+                font-size: 1.2rem;
+            }
+            
+            .footer-section {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="institutions-bar">
+            <div class="institution institution-ifsul">IFSuldeMinas</div>
+            <div class="institution institution-ufla">UFLA</div>
+            <div class="institution institution-ufabc">UFABC</div>
+        </div>
+        <div class="title-container">
+            <div class="container">
+                <h1 class="title">Acesso ao Drive Compartilhado</h1>
+            </div>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="container">
+            <div class="drive-container">
+                <div class="drive-header">
+                    <div class="drive-title">
+                        <div class="drive-icon">
+                            <i class="fab fa-google-drive"></i>
+                        </div>
+                        <h2>Pasta Compartilhada</h2>
+                    </div>
+                    <div class="drive-actions">
+                        <button class="action-btn" onclick="refreshDrive()">
+                            <i class="fas fa-sync-alt"></i> Atualizar
+                        </button>
+                        <a href="https://drive.google.com/drive/folders/1OfPFaDEzdcN4j2IGJYQTfYbFtZW3ybgH?usp=drive_link" target="_blank" class="action-btn">
+                            <i class="fas fa-external-link-alt"></i> Modo Avançado
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="drive-tabs">
+                    <div class="drive-tab active" onclick="switchTab('list')">Lista de Arquivos</div>
+                    <div class="drive-tab" onclick="switchTab('grid')">Visualização em Grade</div>
+                </div>
+                
+                <div class="drive-frame-container">
+                    <div class="drive-overlay" id="driveOverlay">
+                        <div class="overlay-content">
+                            <div class="overlay-icon">
+                                <i class="fab fa-google-drive"></i>
+                            </div>
+                            <h3 class="overlay-title">Bem-vindo ao Drive Compartilhado</h3>
+                            <p class="overlay-text">Navegue pelos arquivos compartilhados entre as instituições IFSuldeMinas, UFLA e UFABC.</p>
+                            <div class="overlay-buttons">
+                                <button class="overlay-btn overlay-btn-primary" onclick="hideOverlay()">Explorar Arquivos</button>
+                                <a href="https://drive.google.com/drive/folders/1OfPFaDEzdcN4j2IGJYQTfYbFtZW3ybgH?usp=drive_link" target="_blank" class="overlay-btn overlay-btn-secondary">Modo Avançado</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <iframe 
+                        id="driveFrame"
+                        src="https://drive.google.com/embeddedfolderview?id=1OfPFaDEzdcN4j2IGJYQTfYbFtZW3ybgH#list" 
+                        class="drive-frame"
+                        title="Pasta do Google Drive">
+                    </iframe>
+                    
+                    <div class="file-actions">
+                        <button class="file-action-btn" onclick="refreshDrive()" title="Atualizar">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                        <button class="file-action-btn" onclick="openInNewTab()" title="Abrir em Nova Aba">
+                            <i class="fas fa-external-link-alt"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="drive-info">
+                    <p><strong>Informações:</strong> Esta pasta contém materiais compartilhados entre as instituições IFSuldeMinas, UFLA e UFABC.</p>
+                    <p><strong>Acesso:</strong> Você pode visualizar e baixar os arquivos diretamente desta página. Para fazer upload ou edição de arquivos, utilize a opção "Modo Avançado".</p>
+                    <p><strong>Problemas de acesso?</strong> <a href="https://drive.google.com/drive/folders/1OfPFaDEzdcN4j2IGJYQTfYbFtZW3ybgH?usp=drive_link" target="_blank">Clique aqui para acessar diretamente no Google Drive</a></p>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section footer-section-ifsul">
+                    <h3>IFSuldeMinas</h3>
+                    <p>Instituto Federal de Educação, Ciência e Tecnologia do Sul de Minas Gerais</p>
+                </div>
+                <div class="footer-section footer-section-ufla">
+                    <h3>UFLA</h3>
+                    <p>Universidade Federal de Lavras</p>
+                </div>
+                <div class="footer-section footer-section-ufabc">
+                    <h3>UFABC</h3>
+                    <p>Universidade Federal do ABC</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // Função para atualizar o iframe do Drive
+        function refreshDrive() {
+            const iframe = document.getElementById('driveFrame');
+            const currentSrc = iframe.src;
+            iframe.src = '';
+            setTimeout(() => {
+                iframe.src = currentSrc;
+            }, 100);
+        }
+        
+        // Função para abrir em nova aba
+        function openInNewTab() {
+            window.open('https://drive.google.com/drive/folders/1OfPFaDEzdcN4j2IGJYQTfYbFtZW3ybgH?usp=drive_link', '_blank');
+        }
+        
+        // Função para esconder o overlay
+        function hideOverlay() {
+            document.getElementById('driveOverlay').classList.add('hidden');
+        }
+        
+        // Função para alternar entre as visualizações
+        function switchTab(view) {
+            // Atualizar a aba ativa
+            const tabs = document.querySelectorAll('.drive-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Atualizar a visualização do iframe
+            const iframe = document.getElementById('driveFrame');
+            const baseUrl = 'https://drive.google.com/embeddedfolderview?id=1OfPFaDEzdcN4j2IGJYQTfYbFtZW3ybgH';
+            iframe.src = `${baseUrl}#${view}`;
+        }
+        
+        // Verificar se o usuário já visitou o site antes
+        document.addEventListener('DOMContentLoaded', function() {
+            const hasVisited = localStorage.getItem('hasVisitedDrive');
+            if (hasVisited) {
+                hideOverlay();
+            } else {
+                // Marcar que o usuário já visitou
+                localStorage.setItem('hasVisitedDrive', 'true');
+            }
+        });
+    </script>
+</body>
+</html>
